@@ -170,14 +170,14 @@ class GameApp {
         }
     }
 
-    updateGameUI(gameState, appendMode = false) {
+    updateGameUI(gameState, appendMode = false, hideLoadingAfterTypewriter = false) {
         this.elements.currentGameId.textContent = gameState.game_id;
         
         const playerName = gameState.player_info?.name || '匿名玩家';
         this.elements.currentPlayerName.textContent = playerName;
 
         if (appendMode) {
-            this.appendNarrationWithTypewriter(gameState.current_narration);
+            this.appendNarrationWithTypewriter(gameState.current_narration, hideLoadingAfterTypewriter);
         } else {
             this.elements.narrationContent.innerHTML = this.formatNarration(gameState.current_narration);
         }
@@ -198,13 +198,13 @@ class GameApp {
         return `<div class="narration-paragraph">${this.escapeHtml(text)}</div>`;
     }
 
-    appendNarrationWithTypewriter(text) {
+    appendNarrationWithTypewriter(text, hideLoadingAfterTypewriter = false) {
         if (this.typewriterInterval) {
             clearInterval(this.typewriterInterval);
             this.typewriterInterval = null;
         }
 
-        const separator = '<div class="narration-separator">••••••••••</div>';
+        const separator = '<div class="narration-separator">■■■■■■■■■■</div>';
         this.elements.narrationContent.innerHTML += separator;
 
         const paragraphContainer = document.createElement('div');
@@ -238,6 +238,10 @@ class GameApp {
                 
                 this.disableChoices(false);
                 this.scrollToBottom();
+                
+                if (hideLoadingAfterTypewriter) {
+                    this.showLoading(false);
+                }
             }
         }, this.typewriterSpeed);
     }
@@ -297,11 +301,10 @@ class GameApp {
             this.currentGameState.current_choices = response.choices;
             this.currentGameState.game_over = response.game_over;
 
-            this.updateGameUI(this.currentGameState, true);
+            this.updateGameUI(this.currentGameState, true, true);
 
         } catch (error) {
             this.showToast(`执行行动失败: ${error.message}`, 'error');
-        } finally {
             this.showLoading(false);
             this.disableChoices(false);
         }
@@ -332,11 +335,10 @@ class GameApp {
             this.currentGameState.game_over = response.game_over;
 
             this.elements.customAction.value = '';
-            this.updateGameUI(this.currentGameState, true);
+            this.updateGameUI(this.currentGameState, true, true);
 
         } catch (error) {
             this.showToast(`执行行动失败: ${error.message}`, 'error');
-        } finally {
             this.showLoading(false);
             this.disableChoices(false);
         }
