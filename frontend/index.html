@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI文字冒险</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="game-title">AI文字冒险</h1>
+            <div class="header-actions">
+                <button id="btn-saves" class="btn btn-secondary">存档列表</button>
+                <button id="btn-new-game" class="btn btn-primary">新游戏</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div id="start-screen" class="screen active">
+                <div class="start-content">
+                    <h2>开始你的冒险</h2>
+                    <p class="subtitle">输入你的名字和冒险设定，让AI为你生成独特的故事</p>
+                    
+                    <div class="form-group">
+                        <label for="player-name">玩家名称</label>
+                        <input type="text" id="player-name" placeholder="输入你的名字...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="game-prompt">冒险设定（可选）</label>
+                        <textarea id="game-prompt" placeholder="描述你想要的冒险世界... 例如：中世纪奇幻、科幻太空、侦探推理等"></textarea>
+                    </div>
+                    
+                    <button id="btn-start" class="btn btn-large btn-primary">开始冒险</button>
+                </div>
+            </div>
+
+            <div id="game-screen" class="screen">
+                <div class="game-header">
+                    <div class="game-info">
+                        <span class="game-id">游戏ID: <span id="current-game-id">-</span></span>
+                        <span class="player-name-display">玩家: <span id="current-player-name">-</span></span>
+                    </div>
+                    <div class="game-actions">
+                        <button id="btn-save" class="btn btn-small btn-secondary">保存</button>
+                        <button id="btn-menu" class="btn btn-small btn-secondary">菜单</button>
+                    </div>
+                </div>
+
+                <div id="narration-area" class="narration-area">
+                    <div id="narration-content" class="narration-content"></div>
+                </div>
+
+                <div id="loading-indicator" class="loading-indicator hidden">
+                    <div class="spinner"></div>
+                    <span>AI正在构思剧情...</span>
+                </div>
+
+                <div id="choices-area" class="choices-area">
+                    <div id="choices-list" class="choices-list"></div>
+                    
+                    <div class="custom-action-area">
+                        <div class="custom-action-input">
+                            <input type="text" id="custom-action" placeholder="或者输入自定义行动...">
+                            <button id="btn-custom-action" class="btn btn-primary">执行</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="game-over-screen" class="game-over-screen hidden">
+                    <h2>游戏结束</h2>
+                    <p id="game-over-message"></p>
+                    <div class="game-over-actions">
+                        <button id="btn-restart" class="btn btn-primary">重新开始</button>
+                        <button id="btn-back-to-menu" class="btn btn-secondary">返回菜单</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="saves-screen" class="screen">
+                <div class="saves-header">
+                    <h2>存档列表</h2>
+                    <button id="btn-close-saves" class="btn btn-secondary">关闭</button>
+                </div>
+                
+                <div id="saves-list" class="saves-list">
+                    <p class="loading-text">加载中...</p>
+                </div>
+            </div>
+        </main>
+
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
