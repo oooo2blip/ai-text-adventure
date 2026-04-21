@@ -5,6 +5,9 @@ class GameApp {
         this.currentGameId = null;
         this.currentGameState = null;
         this.isLoading = false;
+        this.typewriterInterval = null;
+        this.isTypewriterRunning = false;
+        this.typewriterSpeed = 50;
         
         this.initElements();
         this.initEventListeners();
@@ -174,7 +177,7 @@ class GameApp {
         this.elements.currentPlayerName.textContent = playerName;
 
         if (appendMode) {
-            this.appendNarration(gameState.current_narration);
+            this.appendNarrationWithTypewriter(gameState.current_narration);
         } else {
             this.elements.narrationContent.innerHTML = this.formatNarration(gameState.current_narration);
         }
@@ -193,6 +196,50 @@ class GameApp {
 
     formatNarration(text) {
         return `<div class="narration-paragraph">${this.escapeHtml(text)}</div>`;
+    }
+
+    appendNarrationWithTypewriter(text) {
+        if (this.typewriterInterval) {
+            clearInterval(this.typewriterInterval);
+            this.typewriterInterval = null;
+        }
+
+        const separator = '<div class="narration-separator">••••••••••</div>';
+        this.elements.narrationContent.innerHTML += separator;
+
+        const paragraphContainer = document.createElement('div');
+        paragraphContainer.className = 'narration-paragraph';
+        this.elements.narrationContent.appendChild(paragraphContainer);
+
+        const cursor = document.createElement('span');
+        cursor.className = 'typewriter-cursor';
+        cursor.textContent = '■';
+        this.elements.narrationContent.appendChild(cursor);
+
+        this.isTypewriterRunning = true;
+        this.disableChoices(true);
+
+        const chars = Array.from(text);
+        let index = 0;
+
+        this.typewriterInterval = setInterval(() => {
+            if (index < chars.length) {
+                paragraphContainer.textContent += chars[index];
+                index++;
+                this.scrollToBottom();
+            } else {
+                clearInterval(this.typewriterInterval);
+                this.typewriterInterval = null;
+                this.isTypewriterRunning = false;
+                
+                if (cursor.parentNode) {
+                    cursor.parentNode.removeChild(cursor);
+                }
+                
+                this.disableChoices(false);
+                this.scrollToBottom();
+            }
+        }, this.typewriterSpeed);
     }
 
     appendNarration(text) {
