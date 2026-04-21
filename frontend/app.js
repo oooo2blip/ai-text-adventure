@@ -69,6 +69,20 @@ class GameApp {
         if (this.screens[screenName]) {
             this.screens[screenName].classList.add('active');
         }
+
+        if (screenName === 'start') {
+            this.clearGameState();
+        }
+    }
+
+    clearGameState() {
+        this.currentGameId = null;
+        this.currentGameState = null;
+        this.elements.playerName.value = '';
+        this.elements.gamePrompt.value = '';
+        this.elements.narrationContent.innerHTML = '';
+        this.elements.choicesList.innerHTML = '';
+        this.elements.gameOverScreen.classList.add('hidden');
     }
 
     showLoading(show) {
@@ -153,13 +167,17 @@ class GameApp {
         }
     }
 
-    updateGameUI(gameState) {
+    updateGameUI(gameState, appendMode = false) {
         this.elements.currentGameId.textContent = gameState.game_id;
         
         const playerName = gameState.player_info?.name || '匿名玩家';
         this.elements.currentPlayerName.textContent = playerName;
 
-        this.elements.narrationContent.textContent = gameState.current_narration;
+        if (appendMode) {
+            this.appendNarration(gameState.current_narration);
+        } else {
+            this.elements.narrationContent.innerHTML = this.formatNarration(gameState.current_narration);
+        }
 
         this.renderChoices(gameState.current_choices);
 
@@ -168,6 +186,31 @@ class GameApp {
             this.elements.gameOverMessage.textContent = gameState.current_narration;
         } else {
             this.elements.gameOverScreen.classList.add('hidden');
+        }
+
+        this.scrollToBottom();
+    }
+
+    formatNarration(text) {
+        return `<div class="narration-paragraph">${this.escapeHtml(text)}</div>`;
+    }
+
+    appendNarration(text) {
+        const separator = '<div class="narration-separator">────────────────────</div>';
+        const newContent = this.formatNarration(text);
+        this.elements.narrationContent.innerHTML += separator + newContent;
+    }
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    scrollToBottom() {
+        const narrationArea = document.getElementById('narration-area');
+        if (narrationArea) {
+            narrationArea.scrollTop = narrationArea.scrollHeight;
         }
     }
 
@@ -207,7 +250,7 @@ class GameApp {
             this.currentGameState.current_choices = response.choices;
             this.currentGameState.game_over = response.game_over;
 
-            this.updateGameUI(this.currentGameState);
+            this.updateGameUI(this.currentGameState, true);
 
         } catch (error) {
             this.showToast(`执行行动失败: ${error.message}`, 'error');
@@ -242,7 +285,7 @@ class GameApp {
             this.currentGameState.game_over = response.game_over;
 
             this.elements.customAction.value = '';
-            this.updateGameUI(this.currentGameState);
+            this.updateGameUI(this.currentGameState, true);
 
         } catch (error) {
             this.showToast(`执行行动失败: ${error.message}`, 'error');
@@ -261,15 +304,23 @@ class GameApp {
     }
 
     async saveCurrentGame() {
-        if (!this.currentGameState) {
+        if (!this.currentGameId) {
             this.showToast('没有可保存的游戏', 'info');
             return;
         }
 
+        this.showLoading(true);
+
         try {
-            this.showToast('游戏已自动保存', 'success');
+            const gameState = await this.apiRequest(`/${this.currentGameId}`, 'GET');
+            
+            this.currentGameState = gameState;
+            this.showToast('游戏已保存', 'success');
+
         } catch (error) {
             this.showToast(`保存失败: ${error.message}`, 'error');
+        } finally {
+            this.showLoading(false);
         }
     }
 

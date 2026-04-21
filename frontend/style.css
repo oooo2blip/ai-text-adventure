@@ -237,14 +237,28 @@ body {
     margin-bottom: 1.5rem;
     border: 1px solid var(--border-color);
     min-height: 150px;
+    max-height: 400px;
+    overflow-y: auto;
 }
 
 .narration-content {
     font-size: 1.05rem;
     line-height: 1.8;
     color: var(--text-primary);
+}
+
+.narration-paragraph {
+    margin-bottom: 0;
     white-space: pre-wrap;
     animation: fadeIn 0.5s ease-out;
+}
+
+.narration-separator {
+    text-align: center;
+    color: var(--text-secondary);
+    margin: 1rem 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
 }
 
 .loading-indicator {
